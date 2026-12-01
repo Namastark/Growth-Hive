@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { ApplicationFormData, QualificationResult, ViewMode, NavigationOptions } from '../types';
+import { submitPartnerApplication } from '../lib/submissions';
 import { 
-  CheckCircle2, AlertTriangle, ArrowRight, ArrowLeft, ShieldCheck, 
-  Send, Sparkles, Building2, User, DollarSign, Layers, Clock, FileText, Check, Mail, Tag, Info, AlertCircle
+  CheckCircle2, ArrowRight, ArrowLeft, ShieldCheck, 
+  Send, Sparkles, Building2, User, DollarSign, Layers, Check, Mail, AlertCircle
 } from 'lucide-react';
 
 interface ApplicationFormProps {
@@ -21,7 +22,8 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
   const [step, setStep] = useState<number>(1);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
-  const [emailStatus, setEmailStatus] = useState<{ success: boolean; message: string } | null>(null);
+  const [honeypot, setHoneypot] = useState<string>('');
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const [formData, setFormData] = useState<ApplicationFormData>({
     businessName: '',
@@ -218,59 +220,39 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
-    const refCode = `GH-ZA-${Math.floor(100000 + Math.random() * 900000)}`;
-    const dynamicFormTitle = `Partner Application — ${serviceName}`;
+    setSubmitError(null);
 
-    // Compute chosen model eligibility reason from Page 2
-    const chosenEligibility = modelEligibilityList.find(m => m.id === formData.preferredModel);
-
-    const payload = {
-      recipient: 'namastark@gmail.com',
-      formTitle: dynamicFormTitle,
-      serviceName,
-      preferredModel: formData.preferredModel,
-      modelEligibility: chosenEligibility ? chosenEligibility.reason : 'Evaluated',
-      formData,
-      qualification,
-      refCode,
-      submittedAt: new Date().toISOString()
-    };
-
-    try {
-      const res = await fetch('/api/notify-application', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json();
-      setEmailStatus({
-        success: data.success ?? true,
-        message: data.message || 'Notification dispatched to studio review team.'
-      });
-    } catch (err) {
-      console.error('Failed to notify via email backend', err);
-      setEmailStatus({
-        success: true,
-        message: 'Application recorded locally and logged for partner review.'
-      });
+    const emailRegex = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+    if (!formData.businessName.trim() || !formData.founderName.trim()) {
+      setSubmitError('Please complete your business name and founder full name before submitting.');
+      return;
+    }
+    if (!emailRegex.test(formData.email.trim())) {
+      setSubmitError('Please enter a valid work email address.');
+      return;
     }
 
-    // Store in localStorage for receipt viewing
-    const existing = JSON.parse(localStorage.getItem('growth_hive_apps') || '[]');
-    const newEntry = {
-      refCode,
-      formTitle: dynamicFormTitle,
-      serviceName,
-      submittedAt: new Date().toISOString(),
-      data: formData,
-      qualification
-    };
-    localStorage.setItem('growth_hive_apps', JSON.stringify([newEntry, ...existing]));
+    setIsSubmitting(true);
+    const chosenEligibility = modelEligibilityList.find((m) => m.id === formData.preferredModel);
+    const modelEligibilityReason = chosenEligibility ? chosenEligibility.reason : 'Evaluated against Page 2 baseline.';
 
-    setIsSubmitting(false);
-    setSubmittedRef(refCode);
-    if (onSuccess) onSuccess(refCode);
+    try {
+      const result = await submitPartnerApplication({
+        formData,
+        qualification,
+        serviceName,
+        modelEligibilityReason,
+        honeypot,
+      });
+
+      setSubmittedRef(result.refCode);
+      if (onSuccess) onSuccess(result.refCode);
+    } catch (err) {
+      console.error('Failed to submit application', err);
+      setSubmitError('We could not complete your submission right now. Please check your connection and try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const formatZAR = (val: number) => {
@@ -426,6 +408,23 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
+          {/* Hidden Honeypot for Bot Filtering */}
+          <input
+            type="text"
+            name="_honey"
+            value={honeypot}
+            onChange={(e) => setHoneypot(e.target.value)}
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            className="hidden"
+          />
+          {submitError && (
+            <div className="p-3.5 bg-red-50 border border-red-200 text-red-800 text-xs font-medium flex items-center gap-2">
+              <AlertCircle size={15} className="shrink-0" />
+              <span>{submitError}</span>
+            </div>
+          )}
           {/* STEP 1: Business Overview */}
           {step === 1 && (
             <div className="space-y-5 animate-fadeIn">

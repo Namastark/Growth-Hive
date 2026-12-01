@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ViewMode, NavigationOptions, ServicePillar } from '../types';
 import { SERVICE_PILLARS, ARTICLES, QUALIFICATION_MATRIX, COMMERCIAL_MODELS } from '../data/mockData';
 import { CommercialCalculator } from '../components/CommercialCalculator';
+import { ContactSection } from '../components/ContactSection';
 import { 
   ArrowRight, ArrowUpRight, CheckCircle2, XCircle, ShieldCheck, 
   TrendingUp, Target, Cpu, Layers, Building2, Wrench, Factory, Truck, Briefcase, GraduationCap,
@@ -517,7 +518,12 @@ export const HomePage: React.FC<HomePageProps> = ({
       </section>
 
       {/* ===================================================
-          9. APPLICATION CTA BANNER
+          7. EMBEDDED DIRECT CONTACT SECTION
+          =================================================== */}
+      <ContactSection />
+
+      {/* ===================================================
+          8. APPLICATION CTA BANNER
           =================================================== */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="bg-[#1A1A1A] text-white p-8 md:p-14 text-center space-y-6 relative overflow-hidden">

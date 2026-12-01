@@ -7,22 +7,38 @@ import { StudioPage } from './pages/StudioPage';
 import { ServicesPage } from './pages/ServicesPage';
 import { JournalPage } from './pages/JournalPage';
 import { ApplyPage } from './pages/ApplyPage';
+import { HelmPage } from './pages/HelmPage';
 import { CommercialCalculator } from './components/CommercialCalculator';
 import { X } from 'lucide-react';
 
+function isHelmPathname(): boolean {
+  if (typeof window === 'undefined') return false;
+  const normalized = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+  return normalized === '/helm';
+}
+
 export default function App() {
+  const [isHelmRoute, setIsHelmRoute] = useState<boolean>(() => isHelmPathname());
   const [currentView, setCurrentView] = useState<ViewMode>('home');
-  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [selectedArticleId, setSelectedArticleId] = useState<string | null>(null);
   const [showCalculatorModal, setShowCalculatorModal] = useState<boolean>(false);
 
   const [selectedServiceName, setSelectedServiceName] = useState<string>('Sweat Equity Co-Execution');
   const [selectedInitialModel, setSelectedInitialModel] = useState<'Studio' | 'Shared Hustle' | 'Hybrid' | 'Undecided'>('Undecided');
 
+  // Sync URL-only /helm route with browser navigation
+  useEffect(() => {
+    const handlePopState = () => {
+      setIsHelmRoute(isHelmPathname());
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
   // Scroll to top on view change
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [currentView]);
+  }, [currentView, isHelmRoute]);
 
   // Escape key listener for calculator modal
   useEffect(() => {
@@ -37,6 +53,18 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [showCalculatorModal]);
 
+  const handleExitHelm = () => {
+    if (typeof window !== 'undefined') {
+      window.history.pushState({}, '', '/');
+    }
+    setIsHelmRoute(false);
+    setCurrentView('home');
+  };
+
+  if (isHelmRoute) {
+    return <HelmPage onExitToSite={handleExitHelm} />;
+  }
+
   const handleNavigate = (view: ViewMode, options?: NavigationOptions) => {
     if (options?.serviceName) {
       setSelectedServiceName(options.serviceName);
@@ -45,11 +73,6 @@ export default function App() {
       setSelectedInitialModel(options.initialModel);
     }
     setCurrentView(view);
-  };
-
-  const handleSelectProject = (projectId: string) => {
-    setSelectedProjectId(projectId);
-    setCurrentView('projects');
   };
 
   const handleSelectArticle = (articleId: string) => {
@@ -71,7 +94,6 @@ export default function App() {
         {currentView === 'home' && (
           <HomePage
             onNavigate={handleNavigate}
-            onSelectProject={handleSelectProject}
             onSelectArticle={handleSelectArticle}
           />
         )}

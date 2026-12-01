@@ -1,0 +1,245 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // GLOBAL PRIMITIVES
+    // =========================================================================
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    // Token-only verified admin check (safe for `allow list` with zero DB lookups)
+    function isBootstrappedAdmin() {
+      return isVerified() && request.auth.token.email == 'namastark@gmail.com';
+    }
+
+    // Full admin check for single-document operations
+    function isAdmin() {
+      return isBootstrappedAdmin() || (isVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    // =========================================================================
+    // VALIDATION BLUEPRINTS
+    // =========================================================================
+    function isValidSupportList(list) {
+      return list is list
+        && list.size() <= 10
+        && (list.size() == 0 || (list[0] is string && list[0].size() <= 80));
+    }
+
+    function isValidReasonsList(list) {
+      return list is list
+        && list.size() <= 12
+        && (list.size() == 0 || (list[0] is string && list[0].size() <= 200));
+    }
+
+    function isValidSubmission(data) {
+      return data.keys().hasAll([
+          'refCode', 'type', 'status', 'createdAt', 'updatedAt',
+          'formTitle', 'serviceName', 'contactName', 'businessName',
+          'email', 'phone', 'website', 'industry', 'location',
+          'operatingDuration', 'teamSize', 'monthlyRevenueZAR',
+          'grossMarginPercent', 'committedMonthlyBudgetZAR',
+          'primaryBottleneck', 'requiredSupport', 'preferredModel',
+          'modelEligibility', 'commitmentConfirmation', 'topic',
+          'message', 'qualificationScore', 'qualificationTier',
+          'recommendedModel', 'qualificationReasons', 'utmSource',
+          'utmMedium', 'utmCampaign', 'referrer', 'landingPage',
+          'operatorNotes', 'emailHistoryCount', 'lastEmailedAt',
+          'lastEmailTemplate'
+        ])
+        && data.keys().hasOnly([
+          'refCode', 'type', 'status', 'createdAt', 'updatedAt',
+          'formTitle', 'serviceName', 'contactName', 'businessName',
+          'email', 'phone', 'website', 'industry', 'location',
+          'operatingDuration', 'teamSize', 'monthlyRevenueZAR',
+          'grossMarginPercent', 'committedMonthlyBudgetZAR',
+          'primaryBottleneck', 'requiredSupport', 'preferredModel',
+          'modelEligibility', 'commitmentConfirmation', 'topic',
+          'message', 'qualificationScore', 'qualificationTier',
+          'recommendedModel', 'qualificationReasons', 'utmSource',
+          'utmMedium', 'utmCampaign', 'referrer', 'landingPage',
+          'operatorNotes', 'emailHistoryCount', 'lastEmailedAt',
+          'lastEmailTemplate'
+        ])
+        && data.refCode is string && data.refCode.size() >= 3 && data.refCode.size() <= 40 && data.refCode.matches('^[A-Z0-9\\-]+$')
+        && data.type is string && data.type in ['application', 'contact']
+        && data.status is string && data.status in ['New', 'Reviewed', 'Audit Scheduled', 'Onboarding', 'Archived']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && data.formTitle is string && data.formTitle.size() <= 160
+        && data.serviceName is string && data.serviceName.size() <= 120
+        && data.contactName is string && data.contactName.size() >= 1 && data.contactName.size() <= 120
+        && data.businessName is string && data.businessName.size() <= 160
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160 && data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && data.phone is string && data.phone.size() <= 40
+        && data.website is string && data.website.size() <= 240
+        && data.industry is string && data.industry.size() <= 80
+        && data.location is string && data.location.size() <= 80
+        && data.operatingDuration is string && data.operatingDuration.size() <= 60
+        && data.teamSize is string && data.teamSize.size() <= 60
+        && data.monthlyRevenueZAR is number && data.monthlyRevenueZAR >= 0 && data.monthlyRevenueZAR <= 100000000
+        && data.grossMarginPercent is number && data.grossMarginPercent >= 0 && data.grossMarginPercent <= 100
+        && data.committedMonthlyBudgetZAR is number && data.committedMonthlyBudgetZAR >= 0 && data.committedMonthlyBudgetZAR <= 10000000
+        && data.primaryBottleneck is string && data.primaryBottleneck.size() <= 240
+        && isValidSupportList(data.requiredSupport)
+        && data.preferredModel is string && data.preferredModel.size() <= 40
+        && data.modelEligibility is string && data.modelEligibility.size() <= 400
+        && data.commitmentConfirmation is bool
+        && data.topic is string && data.topic.size() <= 120
+        && data.message is string && data.message.size() <= 4000
+        && data.qualificationScore is number && data.qualificationScore >= 0 && data.qualificationScore <= 100
+        && data.qualificationTier is string && data.qualificationTier.size() <= 60
+        && data.recommendedModel is string && data.recommendedModel.size() <= 60
+        && isValidReasonsList(data.qualificationReasons)
+        && data.utmSource is string && data.utmSource.size() <= 120
+        && data.utmMedium is string && data.utmMedium.size() <= 120
+        && data.utmCampaign is string && data.utmCampaign.size() <= 120
+        && data.referrer is string && data.referrer.size() <= 300
+        && data.landingPage is string && data.landingPage.size() <= 300
+        && data.operatorNotes is string && data.operatorNotes.size() <= 4000
+        && data.emailHistoryCount is number && data.emailHistoryCount >= 0 && data.emailHistoryCount <= 1000
+        && data.lastEmailedAt is string && data.lastEmailedAt.size() <= 60
+        && data.lastEmailTemplate is string && data.lastEmailTemplate.size() <= 80;
+    }
+
+    function isValidEmailLog(data, parentSubmissionId) {
+      return data.keys().hasAll([
+          'submissionId', 'templateId', 'templateName', 'recipientEmail',
+          'subject', 'dispatchMethod', 'createdAt', 'createdByUid'
+        ])
+        && data.keys().hasOnly([
+          'submissionId', 'templateId', 'templateName', 'recipientEmail',
+          'subject', 'dispatchMethod', 'createdAt', 'createdByUid'
+        ])
+        && data.submissionId is string && data.submissionId == parentSubmissionId && isValidId(data.submissionId)
+        && data.templateId is string && data.templateId.size() >= 1 && data.templateId.size() <= 60
+        && data.templateName is string && data.templateName.size() >= 1 && data.templateName.size() <= 120
+        && data.recipientEmail is string && data.recipientEmail.size() >= 3 && data.recipientEmail.size() <= 160
+        && data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 240
+        && data.dispatchMethod is string && data.dispatchMethod in ['download_html', 'copy_rich', 'copy_html', 'mailto_draft']
+        && data.createdAt is timestamp && data.createdAt == request.time
+        && data.createdByUid is string && data.createdByUid == request.auth.uid;
+    }
+
+    function isValidHelmSettings(data) {
+      return data.keys().hasAll([
+          'accountManagerName', 'accountManagerRole', 'accountManagerEmail',
+          'accountManagerPhone', 'defaultPaymentLink', 'defaultCalendarLink',
+          'studioLocation', 'websiteUrl', 'updatedAt', 'updatedByUid'
+        ])
+        && data.keys().hasOnly([
+          'accountManagerName', 'accountManagerRole', 'accountManagerEmail',
+          'accountManagerPhone', 'defaultPaymentLink', 'defaultCalendarLink',
+          'studioLocation', 'websiteUrl', 'updatedAt', 'updatedByUid'
+        ])
+        && data.accountManagerName is string && data.accountManagerName.size() >= 1 && data.accountManagerName.size() <= 120
+        && data.accountManagerRole is string && data.accountManagerRole.size() >= 1 && data.accountManagerRole.size() <= 120
+        && data.accountManagerEmail is string && data.accountManagerEmail.size() >= 3 && data.accountManagerEmail.size() <= 160
+        && data.accountManagerPhone is string && data.accountManagerPhone.size() <= 40
+        && data.defaultPaymentLink is string && data.defaultPaymentLink.size() <= 400
+        && data.defaultCalendarLink is string && data.defaultCalendarLink.size() <= 400
+        && data.studioLocation is string && data.studioLocation.size() <= 160
+        && data.websiteUrl is string && data.websiteUrl.size() <= 240
+        && data.updatedAt is timestamp && data.updatedAt == request.time
+        && data.updatedByUid is string && data.updatedByUid == request.auth.uid;
+    }
+
+    // =========================================================================
+    // COLLECTION RULES
+    // =========================================================================
+
+    match /submissions/{submissionId} {
+      // Strictly admin-only reads (PII protected)
+      allow get: if isValidId(submissionId) && isAdmin();
+      allow list: if isBootstrappedAdmin();
+
+      // Public lead intake: strictly schema-validated initial creation only
+      allow create: if isValidId(submissionId)
+        && isValidSubmission(incoming())
+        && incoming().status == 'New'
+        && incoming().operatorNotes == ''
+        && incoming().emailHistoryCount == 0
+        && incoming().lastEmailedAt == ''
+        && incoming().lastEmailTemplate == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      // Admin-only action-based updates with immutable audit fields
+      allow update: if isValidSubmission(incoming())
+        && isValidId(submissionId)
+        && isAdmin()
+        && incoming().createdAt == existing().createdAt
+        && incoming().refCode == existing().refCode
+        && incoming().type == existing().type
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: CRM Pipeline Triage (status & notes)
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'operatorNotes', 'updatedAt'])
+          // Action 2: Email Studio Touchpoint Sync
+          || incoming().diff(existing()).affectedKeys().hasOnly(['emailHistoryCount', 'lastEmailedAt', 'lastEmailTemplate', 'updatedAt'])
+          // Action 3: Combined Admin Triage + Touchpoint update
+          || incoming().diff(existing()).affectedKeys().hasOnly(['status', 'operatorNotes', 'emailHistoryCount', 'lastEmailedAt', 'lastEmailTemplate', 'updatedAt'])
+        );
+
+      allow delete: if isValidId(submissionId) && isAdmin();
+
+      // Subcollection: Append-only Email Studio activity logs
+      match /emailLogs/{logId} {
+        allow get: if isValidId(submissionId) && isValidId(logId) && isAdmin()
+          && exists(/databases/$(database)/documents/submissions/$(submissionId));
+        allow list: if isValidId(submissionId) && isBootstrappedAdmin();
+        allow create: if isValidId(submissionId) && isValidId(logId) && isAdmin()
+          && isValidEmailLog(incoming(), submissionId)
+          && exists(/databases/$(database)/documents/submissions/$(submissionId));
+        allow update: if false;
+        allow delete: if isValidId(submissionId) && isValidId(logId) && isAdmin();
+      }
+    }
+
+    // Global /helm Studio Settings (Admin-only direct document access)
+    match /helm_settings/{settingId} {
+      allow get: if isValidId(settingId) && isAdmin();
+      allow list: if false;
+      allow create: if isValidId(settingId) && isAdmin() && isValidHelmSettings(incoming());
+      allow update: if isValidHelmSettings(incoming())
+        && isValidId(settingId)
+        && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'accountManagerName', 'accountManagerRole', 'accountManagerEmail',
+          'accountManagerPhone', 'defaultPaymentLink', 'defaultCalendarLink',
+          'studioLocation', 'websiteUrl', 'updatedAt', 'updatedByUid'
+        ]);
+      allow delete: if false;
+    }
+
+    // Admins registry (read-only for self-check, never client-writable)
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isVerified() && request.auth.uid == adminId;
+      allow list, create, update, delete: if false;
+    }
+  }
+}

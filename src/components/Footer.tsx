@@ -9,8 +9,8 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   return (
-    <footer className="bg-[#1A1A1A] border-t border-[#1A1A1A] text-white/70 pt-16 pb-12 font-sans">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+    <footer className="bg-[#1A1A1A] border-t border-[#1A1A1A] text-white/70 pt-16 pb-0 font-sans">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 pb-10">
         {/* Top Section */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 pb-12 border-b border-white/10">
           {/* Brand Col */}
@@ -128,6 +128,18 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             </button>
           </div>
         </div>
+      </div>
+
+      {/* Bottom-left screen & footer attribution */}
+      <div className="w-full px-3 pb-1.5 pt-1 text-left">
+        <a
+          href="https://gowebrocket.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-[11px] font-mono text-white/40 hover:text-[#A67C52] transition-colors inline-block"
+        >
+          Launched By Web Rocket 🪐
+        </a>
       </div>
     </footer>
   );

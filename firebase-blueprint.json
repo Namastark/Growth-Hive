@@ -1,0 +1,383 @@
+{
+  "entities": {
+    "Submission": {
+      "title": "Submission",
+      "description": "Inbound lead record captured from either the Growth Hive Partner Application or Homepage Contact Form.",
+      "type": "object",
+      "properties": {
+        "refCode": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 40,
+          "pattern": "^[A-Z0-9\\-]+$",
+          "description": "Unique human-readable reference code (e.g. GH-ZA-123456 or GH-INQ-123456)."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["application", "contact"],
+          "maxLength": 20,
+          "description": "Source form category."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["New", "Reviewed", "Audit Scheduled", "Onboarding", "Archived"],
+          "maxLength": 30,
+          "description": "CRM pipeline stage."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of initial submission."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        },
+        "formTitle": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Dynamic form title including service context."
+        },
+        "serviceName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Service or inquiry context."
+        },
+        "contactName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Founder or contact full name."
+        },
+        "businessName": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Registered company or trading name."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 160,
+          "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+          "description": "Work email address."
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Phone or WhatsApp number."
+        },
+        "website": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Company website or social profile."
+        },
+        "industry": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Industry classification."
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Primary South African province or hub."
+        },
+        "operatingDuration": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Years in operation."
+        },
+        "teamSize": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Headcount bracket."
+        },
+        "monthlyRevenueZAR": {
+          "type": "number",
+          "description": "Monthly revenue baseline in ZAR."
+        },
+        "grossMarginPercent": {
+          "type": "number",
+          "description": "Gross margin percentage (0-100)."
+        },
+        "committedMonthlyBudgetZAR": {
+          "type": "number",
+          "description": "Direct execution monthly budget in ZAR."
+        },
+        "primaryBottleneck": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Primary operational bottleneck."
+        },
+        "requiredSupport": {
+          "type": "array",
+          "description": "Selected Growth Hive execution pillars (max 10)."
+        },
+        "preferredModel": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Chosen commercial model."
+        },
+        "modelEligibility": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Page 2 eligibility audit summary for the preferred model."
+        },
+        "commitmentConfirmation": {
+          "type": "boolean",
+          "description": "Owner-operator active commitment flag."
+        },
+        "topic": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Inquiry topic for contact form submissions."
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 4000,
+          "description": "Additional application notes or contact inquiry message."
+        },
+        "qualificationScore": {
+          "type": "number",
+          "description": "Automated feasibility score (0-100)."
+        },
+        "qualificationTier": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Fit tier classification."
+        },
+        "recommendedModel": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Recommended commercial model."
+        },
+        "qualificationReasons": {
+          "type": "array",
+          "description": "Automated evaluation signal explanations (max 12)."
+        },
+        "utmSource": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Analytics acquisition source."
+        },
+        "utmMedium": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Analytics acquisition medium."
+        },
+        "utmCampaign": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Analytics campaign parameter."
+        },
+        "referrer": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Document referrer URL."
+        },
+        "landingPage": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Landing page URL."
+        },
+        "operatorNotes": {
+          "type": "string",
+          "maxLength": 4000,
+          "description": "Internal studio notes added inside /helm."
+        },
+        "emailHistoryCount": {
+          "type": "number",
+          "description": "Number of logged outbound emails dispatched via Email Studio."
+        },
+        "lastEmailedAt": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "ISO timestamp of most recent logged email."
+        },
+        "lastEmailTemplate": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Template name of most recent logged email."
+        }
+      },
+      "required": [
+        "refCode",
+        "type",
+        "status",
+        "createdAt",
+        "updatedAt",
+        "formTitle",
+        "serviceName",
+        "contactName",
+        "businessName",
+        "email",
+        "phone",
+        "website",
+        "industry",
+        "location",
+        "operatingDuration",
+        "teamSize",
+        "monthlyRevenueZAR",
+        "grossMarginPercent",
+        "committedMonthlyBudgetZAR",
+        "primaryBottleneck",
+        "requiredSupport",
+        "preferredModel",
+        "modelEligibility",
+        "commitmentConfirmation",
+        "topic",
+        "message",
+        "qualificationScore",
+        "qualificationTier",
+        "recommendedModel",
+        "qualificationReasons",
+        "utmSource",
+        "utmMedium",
+        "utmCampaign",
+        "referrer",
+        "landingPage",
+        "operatorNotes",
+        "emailHistoryCount",
+        "lastEmailedAt",
+        "lastEmailTemplate"
+      ]
+    },
+    "EmailLog": {
+      "title": "EmailLog",
+      "description": "Append-only record of an outbound email drafted, copied, or downloaded for a submission inside /helm Email Studio.",
+      "type": "object",
+      "properties": {
+        "submissionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "templateId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "templateName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "recipientEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "dispatchMethod": {
+          "type": "string",
+          "enum": ["download_html", "copy_rich", "copy_html", "mailto_draft"],
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "submissionId",
+        "templateId",
+        "templateName",
+        "recipientEmail",
+        "subject",
+        "dispatchMethod",
+        "createdAt",
+        "createdByUid"
+      ]
+    },
+    "HelmSettings": {
+      "title": "HelmSettings",
+      "description": "Global Growth Hive onboarding defaults (payment link, booking link, account manager profile) used to auto-populate Email Studio templates.",
+      "type": "object",
+      "properties": {
+        "accountManagerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "accountManagerRole": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "accountManagerEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "accountManagerPhone": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "defaultPaymentLink": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "defaultCalendarLink": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "studioLocation": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "websiteUrl": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "accountManagerName",
+        "accountManagerRole",
+        "accountManagerEmail",
+        "accountManagerPhone",
+        "defaultPaymentLink",
+        "defaultCalendarLink",
+        "studioLocation",
+        "websiteUrl",
+        "updatedAt",
+        "updatedByUid"
+      ]
+    }
+  },
+  "firestore": {
+    "/submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/Submission" },
+      "description": "Publicly creatable (strictly validated) inbound form submissions readable and manageable exclusively by verified Growth Hive studio admins."
+    },
+    "/submissions/{submissionId}/emailLogs/{logId}": {
+      "schema": { "$ref": "#/entities/EmailLog" },
+      "description": "Append-only log of branded emails exported or drafted via /helm Email Studio for each submission."
+    },
+    "/helm_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/HelmSettings" },
+      "description": "Admin-only global Email Studio defaults (payment URLs, booking links, account manager details)."
+    }
+  }
+}

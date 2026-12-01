@@ -98,3 +98,121 @@ export interface QualificationResult {
   reasons: string[];
   recommendedModel: string;
 }
+
+export interface AnalyticsAttribution {
+  utm_source?: string;
+  utm_medium?: string;
+  utm_campaign?: string;
+  utm_term?: string;
+  utm_content?: string;
+  referrer?: string;
+  landing_page?: string;
+  user_agent?: string;
+}
+
+export interface ContactFormData {
+  fullName: string;
+  email: string;
+  phone: string;
+  businessName: string;
+  topic: string;
+  message: string;
+}
+
+export type PipelineStatus = 'New' | 'Reviewed' | 'Audit Scheduled' | 'Onboarding' | 'Archived';
+
+export interface CrmSubmission {
+  id: string;
+  refCode: string;
+  type: 'application' | 'contact';
+  status: PipelineStatus;
+  createdAtMs: number;
+  updatedAtMs: number;
+  formTitle: string;
+  serviceName: string;
+  contactName: string;
+  businessName: string;
+  email: string;
+  phone: string;
+  website: string;
+  industry: string;
+  location: string;
+  operatingDuration: string;
+  teamSize: string;
+  monthlyRevenueZAR: number;
+  grossMarginPercent: number;
+  committedMonthlyBudgetZAR: number;
+  primaryBottleneck: string;
+  requiredSupport: string[];
+  preferredModel: string;
+  modelEligibility: string;
+  commitmentConfirmation: boolean;
+  topic: string;
+  message: string;
+  qualificationScore: number;
+  qualificationTier: string;
+  recommendedModel: string;
+  qualificationReasons: string[];
+  utmSource: string;
+  utmMedium: string;
+  utmCampaign: string;
+  referrer: string;
+  landingPage: string;
+  operatorNotes: string;
+  emailHistoryCount: number;
+  lastEmailedAt: string;
+  lastEmailTemplate: string;
+}
+
+export type EmailDispatchMethod = 'download_html' | 'copy_rich' | 'copy_html' | 'mailto_draft';
+
+export interface EmailLogRecord {
+  id: string;
+  submissionId: string;
+  templateId: string;
+  templateName: string;
+  recipientEmail: string;
+  subject: string;
+  dispatchMethod: EmailDispatchMethod;
+  createdAtMs: number;
+  createdByUid: string;
+}
+
+export interface HelmSettings {
+  accountManagerName: string;
+  accountManagerRole: string;
+  accountManagerEmail: string;
+  accountManagerPhone: string;
+  defaultPaymentLink: string;
+  defaultCalendarLink: string;
+  studioLocation: string;
+  websiteUrl: string;
+}
+
+export type EmailTemplateId = 'welcome' | 'onboarding' | 'booking_confirmation' | 'model_followup';
+
+export interface EmailDraft {
+  templateId: EmailTemplateId;
+  recipientEmail: string;
+  recipientName: string;
+  subject: string;
+  preheader: string;
+  eyebrow: string;
+  headline: string;
+  greeting: string;
+  introParagraph: string;
+  bodyParagraph: string;
+  highlightTitle: string;
+  highlightItems: string[];
+  primaryCtaLabel: string;
+  primaryCtaUrl: string;
+  secondaryCtaLabel: string;
+  secondaryCtaUrl: string;
+  closingNote: string;
+  signoffName: string;
+  signoffRole: string;
+  signoffContact: string;
+  headerVariant: 'obsidian' | 'parchment';
+  accentColor: string;
+}
+
