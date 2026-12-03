@@ -1,0 +1,2 @@
+/api/helm/*  /.netlify/functions/helm/:splat  200!
+/*  /index.html  200

@@ -24,7 +24,7 @@ export const HelmGate: React.FC<HelmGateProps> = ({
   onSessionUnlocked,
   onLockReset,
 }) => {
-  const [statusMode, setStatusMode] = useState<'loading' | 'unclaimed' | 'configured'>('loading');
+  const [statusMode, setStatusMode] = useState<'loading' | 'unclaimed' | 'configured' | 'env_required'>('loading');
   const [challenge, setChallenge] = useState<ChallengeData | null>(null);
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -38,14 +38,27 @@ export const HelmGate: React.FC<HelmGateProps> = ({
   const loadGateState = useCallback(async () => {
     setError(null);
     try {
-      const [statusRes, challengeRes] = await Promise.all([
-        fetch('/api/helm/status'),
-        fetch('/api/helm/challenge'),
-      ]);
+      const statusRes = await fetch('/api/helm/status');
+      if (!statusRes.ok) {
+        throw new Error('Status endpoint unavailable');
+      }
       const statusJson = await statusRes.json();
-      const challengeJson = await challengeRes.json();
+
+      if (statusJson.mode === 'env_required') {
+        setStatusMode('env_required');
+        setChallenge(null);
+        return;
+      }
 
       setStatusMode(statusJson.configured ? 'configured' : 'unclaimed');
+
+      const challengeRes = await fetch('/api/helm/challenge');
+      const challengeJson = await challengeRes.json();
+      if (!challengeRes.ok || !challengeJson.challengeToken) {
+        setError(challengeJson.error || 'Unable to load human verification challenge.');
+        return;
+      }
+
       setChallenge(challengeJson);
       setChallengeAnswer('');
       setSliderValue(0);
@@ -178,6 +191,44 @@ export const HelmGate: React.FC<HelmGateProps> = ({
         <div className="w-full max-w-md bg-white border border-[#1A1A1A]/15 p-8 space-y-6">
           {/* Stage 1: Password & Human Verification */}
           {!sessionToken ? (
+            statusMode === 'env_required' ? (
+              <div className="space-y-5">
+                <div className="space-y-2 border-b border-[#1A1A1A]/10 pb-5">
+                  <div className="flex items-center gap-2 text-[#A67C52] font-mono text-[11px] uppercase tracking-[0.2em] font-bold">
+                    <Lock size={14} />
+                    <span>Netlify Configuration Required</span>
+                  </div>
+                  <h1 className="font-heading font-black text-2xl uppercase tracking-tight text-[#1A1A1A]">
+                    Set Helm Admin Password
+                  </h1>
+                  <p className="text-xs text-[#1A1A1A]/70 leading-relaxed">
+                    Your /helm serverless gate is live, but no password secret is configured in Netlify yet.
+                  </p>
+                </div>
+
+                <div className="bg-[#F7F6F2] border border-[#1A1A1A]/10 p-4 space-y-2 text-xs text-[#1A1A1A]/80 leading-relaxed">
+                  <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#1A1A1A]">
+                    Setup Steps in Netlify
+                  </p>
+                  <ol className="list-decimal list-inside space-y-1.5">
+                    <li>Open Netlify Dashboard → Site configuration → Environment variables.</li>
+                    <li>
+                      Add variable <span className="font-mono font-bold text-[#1A1A1A]">HELM_ADMIN_PASSWORD</span> with your chosen operator password.
+                    </li>
+                    <li>Trigger a redeploy, then refresh this page to sign in.</li>
+                  </ol>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => void loadGateState()}
+                  className="w-full py-3 bg-[#1A1A1A] hover:bg-[#A67C52] text-white text-xs font-mono font-bold uppercase tracking-[0.18em] transition-colors inline-flex items-center justify-center gap-2"
+                >
+                  <RefreshCw size={14} />
+                  <span>Check Configuration Again</span>
+                </button>
+              </div>
+            ) : (
             <>
               <div className="space-y-2 border-b border-[#1A1A1A]/10 pb-5">
                 <div className="flex items-center gap-2 text-[#A67C52] font-mono text-[11px] uppercase tracking-[0.2em] font-bold">
@@ -311,6 +362,7 @@ export const HelmGate: React.FC<HelmGateProps> = ({
                 </button>
               </form>
             </>
+            )
           ) : (
             /* Stage 2: Firebase Admin Account Verification for Cloud CRM */
             <div className="space-y-6">
